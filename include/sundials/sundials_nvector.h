@@ -95,9 +95,6 @@ typedef enum N_Vector_ID N_Vector_ID;
 /* Forward reference for pointer to N_Vector_Ops object */
 typedef SUNDIALS_STRUCT N_Vector_Ops_* N_Vector_Ops;
 
-/* Forward reference for pointer to N_Vector object */
-typedef SUNDIALS_STRUCT N_Vector_* N_Vector;
-
 /* Define array of N_Vectors */
 /* DEPRECATION NOTICE: N_Vector_S will be removed in the next major release */
 typedef N_Vector* N_Vector_S;

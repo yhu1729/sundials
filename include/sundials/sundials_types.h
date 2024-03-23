@@ -223,6 +223,12 @@ typedef struct SUNProfiler_* SUNProfiler;
 /* SUNDIALS logger */
 typedef struct SUNLogger_* SUNLogger;
 
+/* SUNDIALS vector -- see sundials_nvector.h */
+typedef SUNDIALS_STRUCT N_Vector_* N_Vector;
+
+/* Stack of SUNDIALS vectors -- see sundials_vecstack.h */
+typedef struct SUNVecStack_* SUNVecStack;
+
 /* -----------------------------------------------------------------------------
  * SUNDIALS function types
  * ---------------------------------------------------------------------------*/
