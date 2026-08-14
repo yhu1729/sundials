@@ -67,8 +67,8 @@ int ARKBBDPrecInit(void* arkode_mem, sunindextype Nlocal, sunindextype mudq,
   if (retval != ARK_SUCCESS) { return (retval); }
 
   /* Test compatibility of NVECTOR package with the BBD preconditioner */
-  if ((ark_mem->tempv1->ops->nvgetarraypointer == NULL) ||
-      (ark_mem->tempv1->ops->nvsetarraypointer == NULL))
+  if ((ark_mem->ycur->ops->nvgetarraypointer == NULL) ||
+      (ark_mem->ycur->ops->nvsetarraypointer == NULL))
   {
     arkProcessError(ark_mem, ARKLS_ILL_INPUT, __LINE__, __func__, __FILE__,
                     MSG_BBD_BAD_NVECTOR);
@@ -152,7 +152,7 @@ int ARKBBDPrecInit(void* arkode_mem, sunindextype Nlocal, sunindextype mudq,
   }
 
   pdata->tmp1 = NULL;
-  if (!arkAllocVec(ark_mem, ark_mem->tempv1, &(pdata->tmp1)))
+  if (!arkAllocVec(ark_mem, ark_mem->ycur, &(pdata->tmp1)))
   {
     N_VDestroy(pdata->zlocal);
     N_VDestroy(pdata->rlocal);
@@ -166,7 +166,7 @@ int ARKBBDPrecInit(void* arkode_mem, sunindextype Nlocal, sunindextype mudq,
   }
 
   pdata->tmp2 = NULL;
-  if (!arkAllocVec(ark_mem, ark_mem->tempv1, &(pdata->tmp2)))
+  if (!arkAllocVec(ark_mem, ark_mem->ycur, &(pdata->tmp2)))
   {
     arkFreeVec(&(pdata->tmp1));
     N_VDestroy(pdata->zlocal);
@@ -181,7 +181,7 @@ int ARKBBDPrecInit(void* arkode_mem, sunindextype Nlocal, sunindextype mudq,
   }
 
   pdata->tmp3 = NULL;
-  if (!arkAllocVec(ark_mem, ark_mem->tempv1, &(pdata->tmp3)))
+  if (!arkAllocVec(ark_mem, ark_mem->ycur, &(pdata->tmp3)))
   {
     arkFreeVec(&(pdata->tmp1));
     arkFreeVec(&(pdata->tmp2));
