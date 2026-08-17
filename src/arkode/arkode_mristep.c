@@ -600,9 +600,18 @@ void mriStep_Free(ARKodeMem ark_mem)
     }
 
     /* free the sdata, zpred and zcor vectors */
-    arkFreeVec(&step_mem->sdata);
-    arkFreeVec(&step_mem->zpred);
-    arkFreeVec(&step_mem->zcor);
+    if (step_mem->sdata != NULL)
+    {
+      (void)SUNVecStack_Push(ark_mem->temp_vec_stack, &step_mem->sdata);
+    }
+    if (step_mem->zpred != NULL)
+    {
+      (void)SUNVecStack_Push(ark_mem->temp_vec_stack, &step_mem->zpred);
+    }
+    if (step_mem->zcor != NULL)
+    {
+      (void)SUNVecStack_Push(ark_mem->temp_vec_stack, &step_mem->zcor);
+    }
 
     /* free the RHS vectors */
     if (step_mem->Fse)
@@ -1117,15 +1126,15 @@ int mriStep_Init(ARKodeMem ark_mem, int init_type)
        SUNTRUE if an implicit table has been user-provided. */
     if (step_mem->implicit_rhs)
     {
-      if (!arkAllocVec(ark_mem, ark_mem->ewt, &(step_mem->sdata)))
+      if (SUNVecStack_Pop(ark_mem->temp_vec_stack, &(step_mem->sdata)))
       {
         return (ARK_MEM_FAIL);
       }
-      if (!arkAllocVec(ark_mem, ark_mem->ewt, &(step_mem->zpred)))
+      if (SUNVecStack_Pop(ark_mem->temp_vec_stack, &(step_mem->zpred)))
       {
         return (ARK_MEM_FAIL);
       }
-      if (!arkAllocVec(ark_mem, ark_mem->ewt, &(step_mem->zcor)))
+      if (SUNVecStack_Pop(ark_mem->temp_vec_stack, &(step_mem->zcor)))
       {
         return (ARK_MEM_FAIL);
       }
