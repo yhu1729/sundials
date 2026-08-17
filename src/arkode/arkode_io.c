@@ -188,7 +188,7 @@ int ARKodeSetInterpolantType(void* arkode_mem, int itype)
   }
 
   /* delete any existing interpolation module */
-  arkInterpFree(&(ark_mem->interp));
+  arkInterpFree(ark_mem, &(ark_mem->interp));
 
   /* create requested interpolation module, initially specifying
      the maximum possible interpolant degree. */

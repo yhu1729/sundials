@@ -1283,7 +1283,7 @@ void ARKodeFree(void** arkode_mem)
   }
 
   /* free the interpolation module */
-  arkInterpFree(&(ark_mem->interp));
+  arkInterpFree(ark_mem, &(ark_mem->interp));
 
   /* free the root-finding module */
   if (ark_mem->root_mem != NULL)

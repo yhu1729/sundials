@@ -42,10 +42,10 @@ int arkInterpResize(ARKodeMem ark_mem, ARKInterp interp, ARKVecResizeFn resize,
   return ((int)interp->ops->resize(ark_mem, interp, resize, resize_data, tmpl));
 }
 
-void arkInterpFree(ARKInterp* interp)
+void arkInterpFree(ARKodeMem ark_mem, ARKInterp* interp)
 {
   if ((interp == NULL) || (*interp == NULL)) { return; }
-  (*interp)->ops->free(*interp);
+  (*interp)->ops->free(ark_mem, *interp);
   *interp = NULL;
   return;
 }
@@ -201,7 +201,7 @@ int arkInterpResize_Hermite(ARKodeMem ark_mem, ARKInterp interp,
 
   This routine frees the Hermite ARKInterp structure.
   ---------------------------------------------------------------*/
-void arkInterpFree_Hermite(ARKInterp interp)
+void arkInterpFree_Hermite(ARKodeMem ark_mem, ARKInterp interp)
 {
   /* if interpolation structure is NULL, just return */
   if (interp == NULL) { return; }
@@ -209,10 +209,22 @@ void arkInterpFree_Hermite(ARKInterp interp)
   /* free content */
   if (interp->content != NULL)
   {
-    arkFreeVec(&(HINT_FOLD(interp)));
-    arkFreeVec(&(HINT_YOLD(interp)));
-    arkFreeVec(&(HINT_FA(interp)));
-    arkFreeVec(&(HINT_FB(interp)));
+    if (HINT_FOLD(interp) != NULL)
+    {
+      (void)SUNVecStack_Push(ark_mem->temp_vec_stack, &(HINT_FOLD(interp)));
+    }
+    if (HINT_YOLD(interp) != NULL)
+    {
+      (void)SUNVecStack_Push(ark_mem->temp_vec_stack, &(HINT_YOLD(interp)));
+    }
+    if (HINT_FA(interp) != NULL)
+    {
+      (void)SUNVecStack_Push(ark_mem->temp_vec_stack, &(HINT_FA(interp)));
+    }
+    if (HINT_FB(interp) != NULL)
+    {
+      (void)SUNVecStack_Push(ark_mem->temp_vec_stack, &(HINT_FB(interp)));
+    }
 
     free(interp->content);
     interp->content = NULL;
@@ -303,33 +315,33 @@ int arkInterpInit_Hermite(ARKodeMem ark_mem, ARKInterp interp, sunrealtype tnew)
   /* allocate vectors based on interpolant degree */
   if (HINT_FOLD(interp) == NULL)
   {
-    if (!arkAllocVec(ark_mem, ark_mem->yn, &(HINT_FOLD(interp))))
+    if (SUNVecStack_Pop(ark_mem->temp_vec_stack, &(HINT_FOLD(interp))))
     {
-      arkInterpFree(&ark_mem->interp);
+      arkInterpFree(ark_mem, &ark_mem->interp);
       return (ARK_MEM_FAIL);
     }
   }
   if (HINT_YOLD(interp) == NULL)
   {
-    if (!arkAllocVec(ark_mem, ark_mem->yn, &(HINT_YOLD(interp))))
+    if (SUNVecStack_Pop(ark_mem->temp_vec_stack, &(HINT_YOLD(interp))))
     {
-      arkInterpFree(&ark_mem->interp);
+      arkInterpFree(ark_mem, &ark_mem->interp);
       return (ARK_MEM_FAIL);
     }
   }
   if ((HINT_DEGREE(interp) > 3) && (HINT_FA(interp) == NULL))
   {
-    if (!arkAllocVec(ark_mem, ark_mem->yn, &(HINT_FA(interp))))
+    if (SUNVecStack_Pop(ark_mem->temp_vec_stack, &(HINT_FA(interp))))
     {
-      arkInterpFree(&ark_mem->interp);
+      arkInterpFree(ark_mem, &ark_mem->interp);
       return (ARK_MEM_FAIL);
     }
   }
   if ((HINT_DEGREE(interp) > 4) && (HINT_FB(interp) == NULL))
   {
-    if (!arkAllocVec(ark_mem, ark_mem->yn, &(HINT_FB(interp))))
+    if (SUNVecStack_Pop(ark_mem->temp_vec_stack, &(HINT_FB(interp))))
     {
-      arkInterpFree(&ark_mem->interp);
+      arkInterpFree(ark_mem, &ark_mem->interp);
       return (ARK_MEM_FAIL);
     }
   }
@@ -857,7 +869,7 @@ int arkInterpResize_Lagrange(ARKodeMem ark_mem, ARKInterp I,
 
   This routine frees the Lagrange ARKInterp structure.
   ---------------------------------------------------------------*/
-void arkInterpFree_Lagrange(ARKInterp I)
+void arkInterpFree_Lagrange(ARKodeMem ark_mem, ARKInterp I)
 {
   int i;
 
@@ -871,7 +883,10 @@ void arkInterpFree_Lagrange(ARKInterp I)
     {
       for (i = 0; i < LINT_NMAXALLOC(I); i++)
       {
-        if (LINT_YJ(I, i) != NULL) { arkFreeVec(&(LINT_YJ(I, i))); }
+        if (LINT_YJ(I, i) != NULL)
+        {
+          (void)SUNVecStack_Push(ark_mem->temp_vec_stack, &(LINT_YJ(I, i)));
+        }
       }
       free(LINT_YHIST(I));
       LINT_YHIST(I) = NULL;
@@ -998,7 +1013,7 @@ int arkInterpInit_Lagrange(ARKodeMem ark_mem, ARKInterp I, sunrealtype tnew)
     LINT_THIST(I) = (sunrealtype*)malloc(LINT_NMAX(I) * sizeof(sunrealtype));
     if (LINT_THIST(I) == NULL)
     {
-      arkInterpFree(&ark_mem->interp);
+      arkInterpFree(ark_mem, &ark_mem->interp);
       return (ARK_MEM_FAIL);
     }
   }
@@ -1009,15 +1024,15 @@ int arkInterpInit_Lagrange(ARKodeMem ark_mem, ARKInterp I, sunrealtype tnew)
     LINT_YHIST(I) = (N_Vector*)malloc(LINT_NMAX(I) * sizeof(N_Vector));
     if (LINT_YHIST(I) == NULL)
     {
-      arkInterpFree(&ark_mem->interp);
+      arkInterpFree(ark_mem, &ark_mem->interp);
       return (ARK_MEM_FAIL);
     }
     for (i = 0; i < LINT_NMAX(I); i++)
     {
       LINT_YJ(I, i) = NULL;
-      if (!arkAllocVec(ark_mem, ark_mem->yn, &(LINT_YJ(I, i))))
+      if (SUNVecStack_Pop(ark_mem->temp_vec_stack, &(LINT_YJ(I, i))))
       {
-        arkInterpFree(&ark_mem->interp);
+        arkInterpFree(ark_mem, &ark_mem->interp);
         return (ARK_MEM_FAIL);
       }
       LINT_NMAXALLOC(I) = i + 1;

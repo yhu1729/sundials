@@ -317,7 +317,7 @@ struct ARKInterpOps_
 {
   int (*resize)(ARKodeMem ark_mem, ARKInterp interp, ARKVecResizeFn resize,
                 void* resize_data, N_Vector tmpl);
-  void (*free)(ARKInterp interp);
+  void (*free)(ARKodeMem ark_mem, ARKInterp interp);
   void (*print)(ARKInterp interp, FILE* outfile);
   int (*setdegree)(ARKodeMem ark_mem, ARKInterp interp, int degree);
   int (*init)(ARKodeMem ark_mem, ARKInterp interp, sunrealtype tnew);
@@ -337,7 +337,7 @@ struct ARKInterp_
 /* ARKInterp module functions */
 int arkInterpResize(ARKodeMem ark_mem, ARKInterp interp, ARKVecResizeFn resize,
                     void* resize_data, N_Vector tmpl);
-void arkInterpFree(ARKInterp* interp);
+void arkInterpFree(ARKodeMem ark_mem, ARKInterp* interp);
 void arkInterpPrintMem(ARKInterp interp, FILE* outfile);
 int arkInterpSetDegree(ARKodeMem ark_mem, ARKInterp interp, int degree);
 int arkInterpInit(ARKodeMem ark_mem, ARKInterp interp, sunrealtype tnew);
