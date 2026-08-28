@@ -709,7 +709,6 @@ int ARKodeEvolve(void* arkode_mem, sunrealtype tout, N_Vector yout,
     if (SUNVecStack_Push(ark_mem->temp_vec_stack, &ark_mem->lte)) { return ARK_MEM_FAIL; }
   }
 
-
   /* start profiler */
   SUNDIALS_MARK_FUNCTION_BEGIN(ARK_PROFILER);
 
@@ -1294,6 +1293,11 @@ void ARKodeFree(void** arkode_mem)
 
   /* free the relaxation module */
   arkRelaxDestroy(&(ark_mem->relax_mem));
+
+  if (ark_mem->lte)
+  {
+    (void)SUNVecStack_Push(ark_mem->temp_vec_stack, &ark_mem->lte);
+  }
 
   if (ark_mem->temp_vec_stack && ark_mem->own_temp_vec_stack)
   {
