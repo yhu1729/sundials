@@ -277,7 +277,11 @@ void erkStep_Free(ARKodeMem ark_mem)
     step_mem->B = NULL;
 
     /* free the RHS vectors */
-    arkFreeVecArray(step_mem->stages, &(step_mem->F));
+    if (step_mem->F)
+    {
+      SUNVecStack_PushArray(ark_mem->temp_vec_stack, step_mem->stages,
+                            &(step_mem->F));
+    }
 
     /* free the reusable arrays for fused vector interface */
     free(step_mem->cvals);
@@ -420,7 +424,7 @@ int erkStep_Init(ARKodeMem ark_mem, int init_type)
 
   /* Allocate RHS vector memory, update storage requirements */
   /*   Allocate F[0] ... F[stages-1] if needed */
-  if (!arkAllocVecArray(step_mem->stages, ark_mem->ewt, &(step_mem->F)))
+  if (SUNVecStack_PopArray(ark_mem->temp_vec_stack, step_mem->stages, &(step_mem->F)))
   {
     return (ARK_MEM_FAIL);
   }
