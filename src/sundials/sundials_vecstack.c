@@ -51,7 +51,7 @@ SUNErrCode SUNVecStack_Create(N_Vector tmpl, int init_size, SUNContext sunctx,
 {
   SUNFunctionBegin(sunctx);
   SUNAssert(tmpl, SUN_ERR_ARG_CORRUPT);
-  SUNAssert(init_size, SUN_ERR_ARG_OUTOFRANGE);
+  SUNAssert(init_size >= 0, SUN_ERR_ARG_OUTOFRANGE);
   SUNAssert(stack_out, SUN_ERR_ARG_CORRUPT);
 
   *stack_out = NULL;
